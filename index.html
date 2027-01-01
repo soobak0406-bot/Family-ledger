@@ -545,6 +545,58 @@
     gap: 6px;
   }
 
+  /* 빠른 단축키 (지출 · 소득 · 저축 · 현황) */
+  .shortcut-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .shortcut-btn {
+    min-height: 48px;
+    min-width: 0;
+    padding: 0 4px;
+    border-radius: var(--r-inner);
+    background: var(--card);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .shortcut-btn:active { background: var(--fill); }
+  .shortcut-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .shortcut-btn .glyph { width: 15px; height: 15px; flex-shrink: 0; }
+
+  /* '현황' 단축키로 이동했을 때 카드를 잠깐 강조 */
+  #assetCard { scroll-margin-top: 12px; }
+  @keyframes cardFlash {
+    0% { box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent; }
+    15% { box-shadow: 0 0 0 3px var(--green), 0 0 0 9px var(--green-bg); }
+    70% { box-shadow: 0 0 0 3px var(--green), 0 0 0 9px var(--green-bg); }
+    100% { box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent; }
+  }
+  .card.flash { animation: cardFlash 1700ms ease-out; }
+
+  /* 헤더 아이콘 묶음 · 새로고침 버튼 회전 */
+  .head-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .icon-btn.spinning .glyph { animation: spin 700ms linear infinite; }
+
   /* Two-column wide grid */
   .wide-grid {
     display: grid;
@@ -1188,6 +1240,8 @@
   <symbol id="glyph-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
   <symbol id="glyph-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="glyph-settings" viewBox="0 0 24 24"><path d="M21 6h-7M10 6H3M21 12h-9M8 12H3M21 18h-5M12 18H3"/><circle cx="12" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="14" cy="18" r="2"/></symbol>
+  <symbol id="glyph-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></symbol>
+  <symbol id="glyph-wallet" viewBox="0 0 24 24"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></symbol>
 </svg>
 
 <!-- ===== 4자리 PIN 잠금 화면 ===== -->
@@ -1225,9 +1279,14 @@
           <svg class="glyph" style="width:15px;height:15px;color:var(--quiet)" aria-hidden="true"><use href="#glyph-pencil"></use></svg>
         </button>
       </div>
-      <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="연결 설정">
-        <svg class="glyph" aria-hidden="true"><use href="#glyph-settings"></use></svg>
-      </button>
+      <div class="head-actions">
+        <button type="button" class="icon-btn" id="refreshBtn" aria-label="새로고침" title="새로고침 (최신 버전 불러오기)">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-refresh"></use></svg>
+        </button>
+        <button type="button" class="icon-btn" id="openSettingsBtn" aria-label="연결 설정">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-settings"></use></svg>
+        </button>
+      </div>
     </div>
     <div class="sub-row">
       <span class="sync-status" id="syncStatus" data-state="demo" role="status" aria-live="polite">미리보기 모드</span>
@@ -1299,7 +1358,22 @@
           </button>
         </div>
 
-        <div class="card">
+        <div class="shortcut-grid" role="group" aria-label="빠른 단축키">
+          <button type="button" class="shortcut-btn" id="quickExpenseBtn" data-quick-type="expense" title="지출 내역 입력">
+            <span class="shortcut-dot" style="background:var(--text)" aria-hidden="true"></span>지출
+          </button>
+          <button type="button" class="shortcut-btn" id="quickIncomeBtn" data-quick-type="income" title="소득 내역 입력">
+            <span class="shortcut-dot" style="background:var(--green)" aria-hidden="true"></span>소득
+          </button>
+          <button type="button" class="shortcut-btn" id="quickSavingsBtn" data-quick-type="savings" title="저축 내역 입력">
+            <span class="shortcut-dot" style="background:var(--blue)" aria-hidden="true"></span>저축
+          </button>
+          <button type="button" class="shortcut-btn" id="quickStatusBtn" title="총자산 · 예적금 현황 보기">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-wallet"></use></svg>현황
+          </button>
+        </div>
+
+        <div class="card" id="assetCard">
           <div class="card-head" style="margin-bottom:8px">
             <h2 class="card-title">총자산 · 예적금 현황</h2>
             <button class="card-action" id="addAssetBtn" style="color:var(--green)">
@@ -1823,7 +1897,7 @@
 
     <div id="settingsLiveBox" style="margin-top:14px" hidden>
       <div class="sheet-footer" style="margin-top:0">
-        <button type="button" class="btn-fill" id="settingsRefreshBtn" style="flex:1">지금 새로고침</button>
+        <button type="button" class="btn-fill" id="settingsRefreshBtn" style="flex:1;font-size:13px;padding:0 8px" title="구글 시트의 최신 내역만 다시 불러와요">시트 다시 불러오기</button>
         <button type="button" class="btn-fill" id="settingsLockNowBtn" style="flex:1">바로 잠그기</button>
       </div>
     </div>
@@ -3112,14 +3186,14 @@
     $(id).classList.remove('open');
   }
 
-  function openEntrySheet(item) {
+  function openEntrySheet(item, initialType) {
     const it = item || null;
     editingEntryId = it ? it.id : null;
     $('entrySheetTitle').textContent = it ? '내역 수정' : '내역 입력';
     $('entryDeleteConfirm').classList.remove('open');
     $('entryDeleteBtn').style.display = it ? 'inline-flex' : 'none';
 
-    entryType = it ? it.type : 'expense';
+    entryType = it ? it.type : (initialType === 'income' || initialType === 'savings' ? initialType : 'expense');
     entryPayer = it ? it.payer : 'seona';
     setSeg('entryTypeSeg', entryType);
     setSeg('entryPayerSeg', entryPayer);
@@ -3132,6 +3206,25 @@
     $('entryDate').value = it ? it.date : defaultDate;
     $('entryMemo').value = it ? (it.memo || '') : '';
     openSheet('entrySheet');
+  }
+
+  // '현황' 단축키 → 홈의 '총자산 · 예적금 현황' 카드로 부드럽게 이동 + 잠깐 강조
+  let assetFlashTimer = null;
+  function showAssetStatus() {
+    if (currentTab !== 'home') switchTab('home');
+    const card = $('assetCard');
+    if (!card) return;
+    const run = () => {
+      try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      catch (e) { try { card.scrollIntoView(); } catch (e2) {} }
+      card.classList.remove('flash');
+      void card.offsetWidth;
+      card.classList.add('flash');
+      clearTimeout(assetFlashTimer);
+      assetFlashTimer = setTimeout(() => card.classList.remove('flash'), 1800);
+    };
+    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(run);
+    else run();
   }
 
   function openContractSheet(item) {
@@ -3294,11 +3387,48 @@
   $('lockSettingsBtn').addEventListener('click', openSettings);
   $('settingsSaveUrlBtn').addEventListener('click', saveSettingsUrl);
 
+  // 빠른 단축키 — 지출 · 소득 · 저축은 그 유형으로 내역 입력 시트를 바로 열고, 현황은 총자산 카드로 이동
+  document.querySelectorAll('[data-quick-type]').forEach((btn) => {
+    btn.addEventListener('click', () => openEntrySheet(null, btn.dataset.quickType));
+  });
+  $('quickStatusBtn').addEventListener('click', showAssetStatus);
+
+  // 헤더 '새로고침' — 아이폰 홈 화면 캐시를 우회해 최신 버전을 다시 불러옴
+  //  · localStorage의 PIN 기억(wl_pin_remember)·캐시·오프라인 대기열(wl_pending_ops)은 그대로 둠
+  //  · 저장 대기 중인 내역이 있으면 먼저 구글 시트로 보내고, 못 보냈으면 새로고침하지 않고 안내만 함
+  let reloading = false;
+  let reloadTimer = null;
+  async function hardRefreshApp() {
+    if (reloading) return;
+    const btn = $('refreshBtn');
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      showToast('인터넷에 연결되어 있지 않아요. 연결된 뒤에 새로고침해 주세요', 2600);
+      return;
+    }
+    reloading = true;
+    if (btn) { btn.disabled = true; btn.classList.add('spinning'); }
+    try {
+      if (SCRIPT_URL && pending.length > 0) await flushPending();
+    } catch (e) {}
+    if (SCRIPT_URL && pending.length > 0) {
+      // 아직 못 보낸 내역은 그대로 두고(로컬 저장 유지) 새로고침은 하지 않음
+      showToast(`저장 대기 중인 내역 ${pending.length}개가 남아 있어요. 잠시 후 다시 눌러 주세요`, 2800);
+      reloading = false;
+      if (btn) { btn.disabled = false; btn.classList.remove('spinning'); }
+      return;
+    }
+    showToast('최신 버전으로 새로고침할게요', 1200);
+    const nextUrl = location.pathname + '?v=' + Date.now() + (location.hash || '');
+    clearTimeout(reloadTimer);
+    reloadTimer = setTimeout(() => { location.replace(nextUrl); }, 380);
+  }
+  $('refreshBtn').addEventListener('click', hardRefreshApp);
+
   $('settingsRefreshBtn').addEventListener('click', async () => {
     if (!SCRIPT_URL) return;
     await flushPending();
     await refreshFromServer({ silent: false });
-    showToast(offline ? '연결에 실패했어요. 잠시 후 다시 시도해 주세요' : '최신 내용으로 새로고침했어요', 2200);
+    showToast(offline ? '연결에 실패했어요. 잠시 후 다시 시도해 주세요' : '구글 시트에서 최신 내역을 다시 불러왔어요', 2200);
   });
 
   $('settingsLockNowBtn').addEventListener('click', () => {
