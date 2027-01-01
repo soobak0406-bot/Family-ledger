@@ -1368,7 +1368,7 @@
           <button type="button" class="shortcut-btn" id="quickSavingsBtn" data-quick-type="savings" title="저축 내역 입력">
             <span class="shortcut-dot" style="background:var(--blue)" aria-hidden="true"></span>저축
           </button>
-          <button type="button" class="shortcut-btn" id="quickStatusBtn" title="총자산 · 예적금 현황 보기">
+          <button type="button" class="shortcut-btn" id="quickStatusBtn" title="보유 금액 · 계좌 잔액 입력">
             <svg class="glyph" aria-hidden="true"><use href="#glyph-wallet"></use></svg>현황
           </button>
         </div>
@@ -1806,6 +1806,10 @@
         <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
       </button>
     </div>
+    <div class="field" id="assetPickField" style="display:none">
+      <label class="field-label">입력할 계좌 고르기</label>
+      <div class="scroll-strip" id="assetPickStrip" role="group" aria-label="계좌 빠른 선택"></div>
+    </div>
     <div class="field">
       <label class="field-label" for="assetName">계좌·자산 이름</label>
       <input type="text" class="input" id="assetName" placeholder="예: 주거래통장, 파킹통장, 주택청약">
@@ -2031,6 +2035,7 @@
   let editingEntryId = null;
   let editingContractId = null;
   let editingAssetId = null;
+  let assetQuickPick = false; // '현황' 단축키로 연 경우 true (기존 계좌를 골라 바로 잔액 수정)
   let entryType = 'expense';
   let entryPayer = 'seona';
   let contractStatus = 'active';
@@ -3208,7 +3213,7 @@
     openSheet('entrySheet');
   }
 
-  // '현황' 단축키 → 홈의 '총자산 · 예적금 현황' 카드로 부드럽게 이동 + 잠깐 강조
+  // '현황' 저장 뒤 홈의 '총자산 · 예적금 현황' 카드로 부드럽게 이동 + 잠깐 강조
   let assetFlashTimer = null;
   function showAssetStatus() {
     if (currentTab !== 'home') switchTab('home');
@@ -3249,18 +3254,73 @@
     openSheet('contractSheet');
   }
 
-  function openAssetSheet(item) {
+  // 시트 상단 '입력할 계좌 고르기' 칩 줄 — '현황' 단축키로 열었고 기존 계좌가 있을 때만 보여 줌
+  function renderAssetPickStrip() {
+    const strip = $('assetPickStrip');
+    const field = $('assetPickField');
+    if (!strip || !field) return;
+    strip.textContent = '';
+    const assets = getAllAssets();
+    if (!assetQuickPick || assets.length === 0) {
+      field.style.display = 'none';
+      return;
+    }
+    field.style.display = '';
+    for (const a of assets) {
+      const active = editingAssetId === a.id;
+      const chip = el('button', {
+        type: 'button',
+        class: 'chip' + (active ? ' active' : ''),
+        'aria-pressed': active ? 'true' : 'false',
+        text: `${a.name} · ${a.kind === 'debt' ? '-' : ''}${won(a.balance)}`
+      });
+      chip.addEventListener('click', () => {
+        if (editingAssetId === a.id) return;
+        fillAssetSheetForm(a);
+      });
+      strip.appendChild(chip);
+    }
+    const addActive = !editingAssetId;
+    const addChip = el('button', {
+      type: 'button',
+      class: 'chip' + (addActive ? ' active' : ''),
+      'aria-pressed': addActive ? 'true' : 'false',
+      text: '＋ 새 계좌'
+    });
+    addChip.addEventListener('click', () => {
+      if (!editingAssetId) return;
+      fillAssetSheetForm(null);
+    });
+    strip.appendChild(addChip);
+  }
+
+  function fillAssetSheetForm(item) {
     const it = item || null;
     editingAssetId = it ? it.id : null;
-    $('assetSheetTitle').textContent = it ? '자산·계좌 수정' : '자산·계좌 추가';
     $('assetDeleteConfirm').classList.remove('open');
     $('assetDeleteBtn').style.display = it ? 'inline-flex' : 'none';
+    $('assetSheetTitle').textContent = assetQuickPick
+      ? (it ? '보유 금액 수정' : '보유 금액 입력')
+      : (it ? '자산·계좌 수정' : '자산·계좌 추가');
     $('assetName').value = it ? it.name : '';
     $('assetKind').value = it ? it.kind : 'deposit';
     $('assetOwner').value = it ? (it.owner || 'seona') : 'seona';
     setMoneyInput('assetBalance', it ? it.balance : '');
     $('assetMemo').value = it ? (it.memo || '') : '';
+    renderAssetPickStrip();
+  }
+
+  function openAssetSheet(item, opts) {
+    assetQuickPick = !!(opts && opts.quick);
+    fillAssetSheetForm(item || null);
     openSheet('assetSheet');
+  }
+
+  // '현황' 단축키 → 지출·소득 입력처럼 현재 보유 금액(계좌·잔액) 입력 시트를 바로 엶
+  //  · 기존 계좌가 있으면 가장 큰 계좌 하나를 골라 둔 채로 열고, 위 칩에서 다른 계좌를 골라 바로 수정하거나 '＋ 새 계좌'로 추가
+  function openAssetQuickSheet() {
+    const assets = getAllAssets();
+    openAssetSheet(assets.length ? assets[0] : null, { quick: true });
   }
 
   function openGoalSheet() {
@@ -3387,11 +3447,11 @@
   $('lockSettingsBtn').addEventListener('click', openSettings);
   $('settingsSaveUrlBtn').addEventListener('click', saveSettingsUrl);
 
-  // 빠른 단축키 — 지출 · 소득 · 저축은 그 유형으로 내역 입력 시트를 바로 열고, 현황은 총자산 카드로 이동
+  // 빠른 단축키 — 지출 · 소득 · 저축은 그 유형으로 내역 입력 시트를, 현황은 보유 금액(계좌·잔액) 입력 시트를 바로 엶
   document.querySelectorAll('[data-quick-type]').forEach((btn) => {
     btn.addEventListener('click', () => openEntrySheet(null, btn.dataset.quickType));
   });
-  $('quickStatusBtn').addEventListener('click', showAssetStatus);
+  $('quickStatusBtn').addEventListener('click', openAssetQuickSheet);
 
   // 헤더 '새로고침' — 아이폰 홈 화면 캐시를 우회해 최신 버전을 다시 불러옴
   //  · localStorage의 PIN 기억(wl_pin_remember)·캐시·오프라인 대기열(wl_pending_ops)은 그대로 둠
@@ -3608,7 +3668,12 @@
     commitOp({ t: 'upsert', table: 'assets', item: payload });
     closeSheet('assetSheet');
     renderAll();
-    showToast(editingAssetId ? '자산을 수정했어요' : '자산을 저장했어요');
+    if (assetQuickPick) {
+      showToast(editingAssetId ? '현재 잔액을 수정했어요' : '보유 금액을 저장했어요');
+      showAssetStatus();
+    } else {
+      showToast(editingAssetId ? '자산을 수정했어요' : '자산을 저장했어요');
+    }
   });
 
   $('assetDeleteBtn').addEventListener('click', () => {
