@@ -1545,7 +1545,7 @@
 
     <div class="field">
       <label class="field-label" for="entryAmount">금액 (원)</label>
-      <input type="number" inputmode="numeric" class="input" id="entryAmount" placeholder="예: 35000">
+      <input type="text" inputmode="numeric" autocomplete="off" class="input" id="entryAmount" placeholder="예: 35,000">
     </div>
 
     <div class="field">
@@ -1633,18 +1633,18 @@
     <div class="field-row">
       <div class="field">
         <label class="field-label" for="contractTotal">총 목표·계약 금액</label>
-        <input type="number" inputmode="numeric" class="input" id="contractTotal" placeholder="예: 12000000">
+        <input type="text" inputmode="numeric" autocomplete="off" class="input" id="contractTotal" placeholder="예: 12,000,000">
       </div>
       <div class="field">
         <label class="field-label" for="contractPaid">현재 납입·모은 금액</label>
-        <input type="number" inputmode="numeric" class="input" id="contractPaid" placeholder="예: 1000000">
+        <input type="text" inputmode="numeric" autocomplete="off" class="input" id="contractPaid" placeholder="예: 1,000,000">
       </div>
     </div>
 
     <div class="field-row">
       <div class="field">
         <label class="field-label" for="contractMonthly">월 납입액 (선택)</label>
-        <input type="number" inputmode="numeric" class="input" id="contractMonthly" placeholder="예: 500000">
+        <input type="text" inputmode="numeric" autocomplete="off" class="input" id="contractMonthly" placeholder="예: 500,000">
       </div>
       <div class="field">
         <label class="field-label" for="contractPayDay">납입일 (매월 며칠)</label>
@@ -1703,19 +1703,19 @@
     <p style="font-size:13px;color:var(--quiet);margin:0 0 14px"><span id="goalMonthText">2027년 1월</span> 기준 목표를 적어 주세요. 다른 달도 따로 바꿀 수 있어요.</p>
     <div class="field">
       <label class="field-label" for="goalYearSave">2027년 연간 저축 목표 (원)</label>
-      <input type="number" inputmode="numeric" class="input" id="goalYearSave" placeholder="예: 20000000">
+      <input type="text" inputmode="numeric" autocomplete="off" class="input" id="goalYearSave" placeholder="예: 20,000,000">
     </div>
     <div class="field">
       <label class="field-label" for="goalIncome">예상 월 소득 (원)</label>
-      <input type="number" inputmode="numeric" class="input" id="goalIncome" placeholder="예: 5500000">
+      <input type="text" inputmode="numeric" autocomplete="off" class="input" id="goalIncome" placeholder="예: 5,500,000">
     </div>
     <div class="field">
       <label class="field-label" for="goalBudget">생활비 예산 (원)</label>
-      <input type="number" inputmode="numeric" class="input" id="goalBudget" placeholder="예: 2800000">
+      <input type="text" inputmode="numeric" autocomplete="off" class="input" id="goalBudget" placeholder="예: 2,800,000">
     </div>
     <div class="field">
       <label class="field-label" for="goalSave">월 저축 목표 (원)</label>
-      <input type="number" inputmode="numeric" class="input" id="goalSave" placeholder="예: 1500000">
+      <input type="text" inputmode="numeric" autocomplete="off" class="input" id="goalSave" placeholder="예: 1,500,000">
     </div>
     <div class="sheet-footer">
       <button type="button" class="btn-main" id="goalSaveBtn">목표 저장</button>
@@ -1759,7 +1759,7 @@
     </div>
     <div class="field">
       <label class="field-label" for="assetBalance">현재 잔액 (원)</label>
-      <input type="number" inputmode="numeric" class="input" id="assetBalance" placeholder="예: 3500000">
+      <input type="text" inputmode="numeric" autocomplete="off" class="input" id="assetBalance" placeholder="예: 3,500,000">
     </div>
     <div class="field">
       <label class="field-label" for="assetMemo">메모 (선택)</label>
@@ -1988,7 +1988,7 @@
           payer: PAYER_LABEL[e.payer] ? e.payer : 'seona',
           category: String(e.category || '기타'),
           title: String(e.title || ''),
-          amount: Math.max(0, Math.round(Number(e.amount) || 0)),
+          amount: Math.max(0, Math.round(moneyNumber(e.amount) || 0)),
           date: normDate(e.date),
           memo: String(e.memo || ''),
           createdAt: Number(e.createdAt) || 0,
@@ -2005,9 +2005,9 @@
           title: String(c.title),
           kind: KIND_LABEL[c.kind] ? c.kind : 'other',
           owner: OWNER_LABEL[c.owner] ? c.owner : 'shared',
-          totalAmount: Math.max(0, Math.round(Number(c.totalAmount) || 0)),
-          paidAmount: Math.max(0, Math.round(Number(c.paidAmount) || 0)),
-          monthlyAmount: Math.max(0, Math.round(Number(c.monthlyAmount) || 0)),
+          totalAmount: Math.max(0, Math.round(moneyNumber(c.totalAmount) || 0)),
+          paidAmount: Math.max(0, Math.round(moneyNumber(c.paidAmount) || 0)),
+          monthlyAmount: Math.max(0, Math.round(moneyNumber(c.monthlyAmount) || 0)),
           payDay: Math.max(0, Math.min(31, Math.round(Number(c.payDay) || 0))),
           startDate: normDate(c.startDate),
           endDate: normDate(c.endDate),
@@ -2026,7 +2026,7 @@
           name: String(a.name),
           kind: ASSET_KIND_LABEL[a.kind] ? a.kind : 'cash',
           owner: OWNER_LABEL[a.owner] ? a.owner : 'shared',
-          balance: Math.max(0, Math.round(Number(a.balance) || 0)),
+          balance: Math.max(0, Math.round(moneyNumber(a.balance) || 0)),
           memo: String(a.memo || ''),
           updatedAt: Number(a.updatedAt) || 0
         });
@@ -2051,6 +2051,79 @@
   function won(num) {
     return `${fmt(num)}원`;
   }
+
+  // ------------------------------------------------------------
+  // 금액 입력 도우미 — 화면에는 천 단위 콤마(1,000,000), 저장·계산에는 순수 숫자
+  // ------------------------------------------------------------
+  const MONEY_INPUT_IDS = ['entryAmount', 'contractTotal', 'contractPaid', 'contractMonthly', 'goalYearSave', 'goalIncome', 'goalBudget', 'goalSave', 'assetBalance'];
+
+  // 입력창에 보여 줄 문자열로 변환 ('1000000' / 1000000 / '1,000,000' → '1,000,000', 빈 값은 '', '-'만 있으면 '-')
+  function moneyDisplay(raw) {
+    if (raw === null || raw === undefined) return '';
+    if (typeof raw === 'number') {
+      if (!isFinite(raw)) return '';
+      raw = Math.round(raw);
+    }
+    const s = String(raw).trim();
+    if (!s) return '';
+    const neg = /^[-−]/.test(s);
+    const digits = s.replace(/[^0-9]/g, '').replace(/^0+(?=\d)/, '');
+    if (!digits) return neg ? '-' : '';
+    const out = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return neg ? '-' + out : out;
+  }
+
+  // 표시 문자열·숫자 → 순수 숫자 (콤마·공백·기호 제거, 맨 앞 '-' 는 음수로 유지, 숫자가 없으면 0)
+  function moneyNumber(raw) {
+    if (typeof raw === 'number') return isFinite(raw) ? raw : 0;
+    if (raw === null || raw === undefined) return 0;
+    const s = String(raw).trim();
+    if (!s) return 0;
+    const neg = /^[-−]/.test(s);
+    const digits = s.replace(/[^0-9]/g, '');
+    if (!digits) return 0;
+    const n = Number(digits);
+    if (!isFinite(n)) return 0;
+    return neg ? -n : n;
+  }
+
+  // 입력창에 금액을 채울 때(수정 모달·기존 값 불러오기·목표 불러오기) — 항상 콤마 형식으로
+  function setMoneyInput(id, raw) {
+    const node = typeof id === 'string' ? $(id) : id;
+    if (!node) return;
+    node.value = moneyDisplay(raw);
+  }
+
+  // 입력할 때 실시간 포맷 (숫자 외 문자 제거, 앞자리 0 정리, 커서가 튀지 않게 보정)
+  function formatMoneyInput(node) {
+    if (!node) return;
+    const raw = node.value;
+    const formatted = moneyDisplay(raw);
+    if (formatted === raw) return;
+    const hasCaret = (typeof node.selectionStart === 'number');
+    const caret = hasCaret ? node.selectionStart : raw.length;
+    // 커서 앞쪽에 있던 '숫자' 개수를 세어 두면 콤마가 끼어들어도 같은 숫자 뒤에 머뭄
+    const digitsBefore = raw.slice(0, caret).replace(/[^0-9]/g, '').length;
+    node.value = formatted;
+    if (!hasCaret) return;
+    if (typeof document !== 'undefined' && document.activeElement && document.activeElement !== node) return;
+    let pos = 0;
+    if (digitsBefore <= 0) {
+      pos = formatted.charAt(0) === '-' ? 1 : 0;
+    } else {
+      let seen = 0;
+      pos = formatted.length;
+      for (let i = 0; i < formatted.length; i++) {
+        const ch = formatted.charAt(i);
+        if (ch >= '0' && ch <= '9') {
+          seen++;
+          if (seen === digitsBefore) { pos = i + 1; break; }
+        }
+      }
+    }
+    try { node.setSelectionRange(pos, pos); } catch (e) {}
+  }
+
   function genId(prefix) {
     return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
   }
@@ -2145,7 +2218,7 @@
   }
   function getYearGoal(year) {
     const raw = safeParse(state.meta[`yearGoal:${year}`]);
-    if (raw && Number(raw.saveGoal) > 0) return Number(raw.saveGoal);
+    if (raw && moneyNumber(raw.saveGoal) > 0) return moneyNumber(raw.saveGoal);
     return DEFAULT_YEAR_GOAL;
   }
   function getGoal(monthKey) {
@@ -2153,9 +2226,9 @@
     const defaultMonthlySave = Math.ceil(getYearGoal(year) / 12 / 10000) * 10000;
     const obj = safeParse(state.meta[`goal:${monthKey}`]);
     return {
-      incomeGoal: Number(obj && obj.incomeGoal) || 0,
-      budgetGoal: Number(obj && obj.budgetGoal) || 0,
-      saveGoal: (obj && Number(obj.saveGoal) > 0) ? Number(obj.saveGoal) : defaultMonthlySave
+      incomeGoal: moneyNumber(obj && obj.incomeGoal) || 0,
+      budgetGoal: moneyNumber(obj && obj.budgetGoal) || 0,
+      saveGoal: (obj && moneyNumber(obj.saveGoal) > 0) ? moneyNumber(obj.saveGoal) : defaultMonthlySave
     };
   }
   function getLedgerTitle() {
@@ -3052,7 +3125,7 @@
     setSeg('entryPayerSeg', entryPayer);
     populateCategories(entryType, it ? it.category : null);
 
-    $('entryAmount').value = it ? it.amount : '';
+    setMoneyInput('entryAmount', it ? it.amount : '');
     $('entryTitle').value = it ? it.title : '';
     const today = todayStr();
     const defaultDate = today.startsWith(currentMonth) ? today : `${currentMonth}-01`;
@@ -3071,9 +3144,9 @@
     $('contractTitle').value = it ? it.title : '';
     $('contractKind').value = it ? it.kind : 'savings';
     $('contractOwner').value = it ? it.owner : 'shared';
-    $('contractTotal').value = it && it.totalAmount ? it.totalAmount : '';
-    $('contractPaid').value = it && it.paidAmount ? it.paidAmount : '';
-    $('contractMonthly').value = it && it.monthlyAmount ? it.monthlyAmount : '';
+    setMoneyInput('contractTotal', it && it.totalAmount ? it.totalAmount : '');
+    setMoneyInput('contractPaid', it && it.paidAmount ? it.paidAmount : '');
+    setMoneyInput('contractMonthly', it && it.monthlyAmount ? it.monthlyAmount : '');
     $('contractPayDay').value = it && it.payDay ? it.payDay : '';
     $('contractStart').value = it ? (it.startDate || '') : '';
     $('contractEnd').value = it ? (it.endDate || '') : '';
@@ -3092,7 +3165,7 @@
     $('assetName').value = it ? it.name : '';
     $('assetKind').value = it ? it.kind : 'deposit';
     $('assetOwner').value = it ? (it.owner || 'seona') : 'seona';
-    $('assetBalance').value = it ? it.balance : '';
+    setMoneyInput('assetBalance', it ? it.balance : '');
     $('assetMemo').value = it ? (it.memo || '') : '';
     openSheet('assetSheet');
   }
@@ -3101,10 +3174,10 @@
     const year = currentMonth.slice(0, 4);
     const g = getGoal(currentMonth);
     $('goalMonthText').textContent = formatMonthLabel(currentMonth);
-    $('goalYearSave').value = getYearGoal(year);
-    $('goalIncome').value = g.incomeGoal || '';
-    $('goalBudget').value = g.budgetGoal || '';
-    $('goalSave').value = g.saveGoal || '';
+    setMoneyInput('goalYearSave', getYearGoal(year));
+    setMoneyInput('goalIncome', g.incomeGoal || '');
+    setMoneyInput('goalBudget', g.budgetGoal || '');
+    setMoneyInput('goalSave', g.saveGoal || '');
     openSheet('goalSheet');
   }
 
@@ -3289,9 +3362,16 @@
     });
   });
 
+  // 금액 입력창 — 입력하는 즉시 천 단위 콤마 표시
+  MONEY_INPUT_IDS.forEach((id) => {
+    const node = $(id);
+    if (!node) return;
+    node.addEventListener('input', () => formatMoneyInput(node));
+  });
+
   // 내역 저장
   $('entrySaveBtn').addEventListener('click', () => {
-    const amount = Number($('entryAmount').value);
+    const amount = moneyNumber($('entryAmount').value);
     const date = $('entryDate').value;
     if (!amount || amount <= 0) { showToast('금액을 입력해 주세요'); return; }
     if (!date) { showToast('날짜를 선택해 주세요'); return; }
@@ -3349,9 +3429,9 @@
       title: title,
       kind: $('contractKind').value,
       owner: $('contractOwner').value,
-      totalAmount: Math.max(0, Math.round(Number($('contractTotal').value) || 0)),
-      paidAmount: Math.max(0, Math.round(Number($('contractPaid').value) || 0)),
-      monthlyAmount: Math.max(0, Math.round(Number($('contractMonthly').value) || 0)),
+      totalAmount: Math.max(0, Math.round(moneyNumber($('contractTotal').value) || 0)),
+      paidAmount: Math.max(0, Math.round(moneyNumber($('contractPaid').value) || 0)),
+      monthlyAmount: Math.max(0, Math.round(moneyNumber($('contractMonthly').value) || 0)),
       payDay: Math.max(0, Math.min(31, Math.round(Number($('contractPayDay').value) || 0))),
       startDate: $('contractStart').value || '',
       endDate: $('contractEnd').value || '',
@@ -3384,7 +3464,7 @@
   $('assetSaveBtn').addEventListener('click', () => {
     const name = ($('assetName').value || '').trim();
     if (!name) { showToast('계좌 이름을 입력해 주세요'); return; }
-    const balance = Math.max(0, Math.round(Number($('assetBalance').value) || 0));
+    const balance = Math.max(0, Math.round(moneyNumber($('assetBalance').value) || 0));
     const id = editingAssetId || genId('a');
     const payload = {
       id: id,
@@ -3419,14 +3499,14 @@
   // 목표 저장
   $('goalSaveBtn').addEventListener('click', () => {
     const year = currentMonth.slice(0, 4);
-    const yearSave = Math.max(0, Math.round(Number($('goalYearSave').value) || 0));
+    const yearSave = Math.max(0, Math.round(moneyNumber($('goalYearSave').value) || 0));
     if (yearSave > 0) {
       commitOp({ t: 'setMeta', key: `yearGoal:${year}`, value: JSON.stringify({ saveGoal: yearSave }) });
     }
     const payload = {
-      incomeGoal: Math.max(0, Math.round(Number($('goalIncome').value) || 0)),
-      budgetGoal: Math.max(0, Math.round(Number($('goalBudget').value) || 0)),
-      saveGoal: Math.max(0, Math.round(Number($('goalSave').value) || 0))
+      incomeGoal: Math.max(0, Math.round(moneyNumber($('goalIncome').value) || 0)),
+      budgetGoal: Math.max(0, Math.round(moneyNumber($('goalBudget').value) || 0)),
+      saveGoal: Math.max(0, Math.round(moneyNumber($('goalSave').value) || 0))
     };
     commitOp({ t: 'setMeta', key: `goal:${currentMonth}`, value: JSON.stringify(payload) });
     closeSheet('goalSheet');
