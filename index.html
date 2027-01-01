@@ -440,6 +440,7 @@
   .hero-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
     gap: 8px;
     margin-top: 18px;
   }
@@ -503,6 +504,7 @@
   }
   @media (max-width: 360px) {
     .hero { padding: 16px; }
+    .hero-balance { font-size: 25px; }
     .hero-stat { padding: 10px 10px 11px; }
     .hero-stat-val { font-size: 14px; }
     .hero-stat-sub { font-size: 10px; }
