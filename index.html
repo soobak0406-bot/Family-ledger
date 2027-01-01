@@ -771,6 +771,12 @@
   .scroll-strip::-webkit-scrollbar {
     display: none;
   }
+  /* 시트 안 계좌 빠른 선택 칩 줄 — 칩이 많으면 줄바꿈해서 '＋ 새 계좌'까지 다 보이게 */
+  .chip-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
   .chip {
     min-height: 44px;
     padding: 0 14px;
@@ -1808,7 +1814,7 @@
     </div>
     <div class="field" id="assetPickField" style="display:none">
       <label class="field-label">입력할 계좌 고르기</label>
-      <div class="scroll-strip" id="assetPickStrip" role="group" aria-label="계좌 빠른 선택"></div>
+      <div class="chip-wrap" id="assetPickStrip" role="group" aria-label="계좌 빠른 선택"></div>
     </div>
     <div class="field">
       <label class="field-label" for="assetName">계좌·자산 이름</label>
